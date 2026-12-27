@@ -14,17 +14,55 @@
         
         body {
             font-family: 'Georgia', 'Times New Roman', serif;
-            background: 
-                linear-gradient(rgba(10, 26, 21, 0.85), rgba(26, 44, 37, 0.9)),
-                url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?q=80&w=1469&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
+            background-color: #0a1a15;
             color: #e8e6e3;
             min-height: 100vh;
             line-height: 1.6;
         }
         
+        .fundo, .fundo-escuro {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .fundo {
+            object-fit: cover;
+            background: url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?q=80&w=1469&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') center / cover;
+        }
+
+        .fundo-escuro {
+            background: linear-gradient(rgba(10, 26, 21, 0.75), rgba(26, 44, 37, 0.82));
+        }
+
+        /* organizador: um botão por linha, com o mesmo espaçamento */
+        .acoes {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .acoes .btn, .link-box .btn, #links-list > .btn {
+            display: block;
+            width: 100%;
+            margin-top: 0;
+            padding: 15px 20px;
+        }
+
+        #screen-organizer #btn-adicionar { margin-bottom: 40px; }
+        #screen-organizer .acoes .hidden { display: none; }
+        #screen-organizer .nota { margin-top: 16px; text-align: center; }
+        #links-container { margin-top: 40px; }
+        .link-box { margin: 0 0 16px; }
+        .link-box a { display: block; margin: 6px 0 14px; }
+        .link-box br { display: none; }
+        .link-box strong { display: block; }
+        #links-list > .btn { margin-top: 24px; }
+        .btn:disabled { opacity: 0.6; cursor: default; }
+
         .container {
             max-width: 900px;
             margin: 0 auto;
@@ -379,6 +417,10 @@
 
 <body>
 
+    <video class="fundo" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="fundo.mp4" type="video/mp4">
+    </video>
+    <div class="fundo-escuro"></div>
     <div class="snowflakes" id="snowflakes"></div>
     
     <div class="container">
@@ -416,7 +458,7 @@
                 <input type="text" id="participante-nome" class="form-input" placeholder="Digite o nome completo">
             </div>
             
-            <button class="btn btn-primary" id="btn-adicionar" onclick="adicionarParticipante()" style="width: 100%; margin-top: 20px;">
+            <button class="btn btn-primary" id="btn-adicionar" onclick="adicionarParticipante()" style="width: 100%;">
                 <i class="fas fa-user-plus"></i> Adicionar Participante
             </button>
             
@@ -428,24 +470,18 @@
             
             <div class="christmas-divider"></div>
             
-            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                <button class="btn btn-primary" id="btn-sortear" onclick="realizarSorteioOrganizador()" style="flex: 1;">
+            <div class="acoes">
+                <button class="btn btn-primary" id="btn-sortear" onclick="realizarSorteioOrganizador()">
                     <i class="fas fa-random"></i> Realizar Sorteio
                 </button>
-                <button class="btn" id="btn-links" onclick="gerarLinks()" style="flex: 1;">
-                    <i class="fas fa-link"></i> Gerar Links Individuais
-                </button>
-                <button class="btn" onclick="limparFormulario()" style="flex: 1;">
+                <button class="btn" onclick="limparFormulario()">
                     <i class="fas fa-redo"></i> Limpar Formulário
                 </button>
+                <button id="btn-relatorio" class="btn hidden" onclick="baixarRelatorio()">
+                    <i class="fas fa-download"></i> Baixar TXT confidencial
+                </button>
             </div>
-            
-            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                <button class="btn" onclick="copiarAdmin()">Copiar link administrativo</button>
-                <button class="btn" onclick="atualizarOrganizador()">Atualizar visualizações</button>
-                <button id="btn-relatorio" class="btn hidden" onclick="baixarRelatorio()">Baixar TXT confidencial</button>
-            </div>
-            <p class="text-muted">Guarde o link administrativo em segredo. O TXT contém todos os resultados.</p>
+            <p class="text-muted nota">Para voltar a este sorteio, salve o endereço desta página e não o compartilhe.</p>
             <div id="links-container" class="hidden">
                 <h3 class="section-title">Links Pessoais</h3>
                 <p class="text-muted" style="margin-bottom: 20px;">
@@ -540,14 +576,14 @@ function criarSorteio(){return executar(async()=>{
  const nome=$('sorteio-nome').value.trim(),codigo=$('sorteio-codigo').value.trim();
  if(!nome||!codigo)throw new Error('Preencha os campos!');
  const s=await rpc('criar',null,{nome,codigo});estado.admin=s.token;
- history.replaceState(null,'',link('admin',s.token)); renderOrganizador(s);mostrarMensagem('Sorteio criado! Guarde o link administrativo.');
+ history.replaceState(null,'',link('admin',s.token)); renderOrganizador(s);mostrarMensagem('Sorteio criado! Salve o endereço desta página.');
 });}
 function renderOrganizador(s){
  estado.sorteio=s; $('sorteio-nome-display').textContent=s.nome;mostrarTela('screen-organizer');
  $('participant-count').textContent=s.participantes.length;
  $('participante-nome').disabled=s.finalizado; $('btn-adicionar').disabled=s.finalizado; $('btn-sortear').disabled=s.finalizado;
  $('btn-sortear').textContent=s.finalizado?'Sorteio realizado':'Realizar Sorteio';
- $('btn-links').disabled=!s.finalizado; $('btn-relatorio').classList.toggle('hidden',!s.finalizado);
+ $('btn-relatorio').classList.toggle('hidden',!s.finalizado);
  const lista=$('participant-list');lista.replaceChildren();
  if(!s.participantes.length){const p=document.createElement('p');p.className='text-center text-muted';p.textContent='Nenhum participante ainda. Adicione o primeiro.';lista.append(p);}
  for(const p of s.participantes){const div=document.createElement('div');div.className='participant-item';const nome=document.createElement('span');nome.className='participant-name';nome.textContent=p.nome;const st=document.createElement('span');st.className='participant-status '+(s.finalizado?'status-done':'status-waiting');st.textContent=s.finalizado?(p.visualizou?'Visualizou':'Sorteado'):'Aguardando';div.append(nome,st);if(!s.finalizado)div.append(botao('Remover',()=>removerParticipante(p)));lista.append(div);}
@@ -558,10 +594,9 @@ function removerParticipante(p){if(confirm('Remover '+p.nome+'?'))return executa
 function atualizarOrganizador(){return executar(async()=>renderOrganizador(await rpc('estado',estado.admin)));}
 function realizarSorteioOrganizador(){if(estado.ocupado||estado.sorteio?.finalizado)return;if(estado.sorteio.participantes.length<2)return mostrarErro('Mínimo 2 pessoas');if(!confirm('Realizar o sorteio definitivo? Os resultados não poderão ser alterados. Um TXT confidencial será baixado.'))return;return executar(async()=>{renderOrganizador(await rpc('sortear',estado.admin));criarEfeitosNatalinos();mostrarMensagem('Sorteio realizado!');try{await baixarRelatorioInterno();}catch(e){mostrarErro('Sorteio salvo. Use Baixar TXT para recuperar o relatório: '+e.message);}});}
 function gerarLinks(){if(!estado.sorteio?.finalizado)return mostrarErro('Realize o sorteio primeiro.');const lista=$('links-list');lista.replaceChildren();const linhas=[];for(const p of estado.sorteio.participantes){const url=link('token',p.token);linhas.push(p.nome+': '+url);const div=document.createElement('div');div.className='link-box';const nome=document.createElement('strong');nome.textContent=p.nome;const a=document.createElement('a');a.href=url;a.textContent=url;div.append(nome,document.createElement('br'),a,document.createElement('br'),botao('Copiar link',()=>copiar(url)));lista.append(div);}lista.append(botao('Copiar todos os links',()=>copiar(linhas.join('\n'))));$('links-container').classList.remove('hidden');}
-function copiarAdmin(){if(estado.admin)copiar(link('admin',estado.admin));}
 async function baixarRelatorioInterno(){const r=await rpc('relatorio',estado.admin);const pares=r.pares||[];const nomes=new Set(pares.map(p=>p.nome)),destinos=new Set(pares.map(p=>p.amigo));const valido=pares.length>=2&&nomes.size===pares.length&&destinos.size===pares.length&&pares.every(p=>p.nome!==p.amigo&&nomes.has(p.amigo));if(!valido)throw new Error('Relatório não passou na validação.');const texto=['AMIGO SECRETO - CONFERÊNCIA CONFIDENCIAL','Sorteio: '+r.nome,'Data: '+new Date(r.data).toLocaleString('pt-BR'),'Participantes: '+pares.length,'','Cada pessoa tirou uma pessoa diferente. Ninguém tirou a si mesmo.','Validação: OK','','QUEM TIROU → QUEM FOI SORTEADO',...pares.map(p=>p.nome+' → '+p.amigo),'','Não compartilhe este arquivo com os participantes.'].join('\r\n');const u=URL.createObjectURL(new Blob(['\uFEFF',texto],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='conferencia-amigo-secreto.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function baixarRelatorio(){return executar(baixarRelatorioInterno);}
-function limparFormulario(){if(confirm('Voltar à tela inicial? Guarde o link administrativo para retornar ao sorteio. Nenhum dado será excluído.'))inicio();}
+function limparFormulario(){if(confirm('Voltar à tela inicial? Salve o endereço desta página para retornar ao sorteio. Nenhum dado será excluído.'))inicio();}
 function inicio(){location.href=location.pathname;}
 function verResultado(){return executar(async()=>{const r=await rpc('revelar',estado.participante);$('secret-friend-name').textContent=r.amigo;criarEfeitosNatalinos();mostrarTela('screen-result');});}
 async function init(){criarFlocosDeNeve();const params=new URLSearchParams(location.hash.slice(1));const admin=params.get('admin'),token=params.get('token');if(admin||token){mostrarTela(admin?'screen-organizer':'screen-participant');try{if(admin){estado.admin=admin;renderOrganizador(await rpc('estado',admin));}else{estado.participante=token;const r=await rpc('consultar',token);$('participant-sorteio-name').textContent=r.sorteio;$('participant-name').textContent=r.nome;mostrarTela('screen-participant');}}catch(e){for(const id of ['screen-create','screen-organizer','screen-participant','screen-result'])$(id).classList.add('hidden');mostrarErro(e.message);$('message').style.display='block';clearTimeout(mensagemTimer);}}else if(location.search){mostrarErro('Este link antigo não é mais compatível. Solicite um novo link à organização.');}else mostrarTela('screen-create');}
